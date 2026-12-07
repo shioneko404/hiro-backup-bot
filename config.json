@@ -1,0 +1,8 @@
+{
+  "logChannelId": "",
+  "snapshotIntervalHours": 6,
+  "maxSnapshots": 20,
+  "massDeleteWindowMs": 10000,
+  "massDeleteThreshold": 3,
+  "alertRoleId": ""
+}

@@ -1,0 +1,9 @@
+node_modules/
+.env
+# 機器人執行時產生的資料（各伺服器的設定、紀錄），不要上傳
+guildConfig.json
+data/
+snapshots/
+sakura.json
+state.json
+*.log
