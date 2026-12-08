@@ -1,6 +1,8 @@
 'use strict';
 
 require('dotenv').config();
+// 魔女聊天的共用設定（Gemini 金鑰等）放在另一個檔案，.env 的 WITCH_CHAT_ENV 指向它
+if (process.env.WITCH_CHAT_ENV) require('dotenv').config({ path: process.env.WITCH_CHAT_ENV });
 const {
   Client,
   GatewayIntentBits,
@@ -20,10 +22,18 @@ const {
 const config = require('./config.json');
 const snap = require('./lib/snapshot');
 const { getGuildConfig, setGuildConfig } = require('./lib/guildStore');
+const { createWitchChat } = require('./lib/witchChat');
 
+// GuildMessages＋MessageContent 是聊天功能用的（被 @ 或回覆時讀對話），有填 Gemini 金鑰才要求
+const chatOn = Boolean(process.env.GEMINI_CHAT_API_KEY);
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildModeration],
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildModeration,
+    ...(chatOn ? [GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] : []),
+  ],
 });
+const chat = createWitchChat(client, { dir: __dirname, names: ['希羅', '二階堂希羅'], actionRate: 0.2 });
 
 // --- helpers -----------------------------------------------------------------
 function isAdmin(member) {
@@ -211,6 +221,11 @@ async function registerCommands() {
 
 // Pending restore confirmations: messageId → { guildId, file }
 const pendingRestores = new Map();
+
+// --- 聊天（只在開放的伺服器、被 @ 或被回覆時）------------------------------------
+client.on('messageCreate', (message) => {
+  chat.handle(message);
+});
 
 client.on('interactionCreate', async (interaction) => {
   try {
@@ -457,5 +472,7 @@ client.once('clientReady', async () => {
     config.snapshotIntervalHours * 60 * 60 * 1000
   );
 });
+
+process.on('unhandledRejection', (err) => console.error('未處理的 Promise 錯誤：', err));
 
 client.login(process.env.DISCORD_TOKEN);
