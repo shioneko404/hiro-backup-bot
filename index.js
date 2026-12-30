@@ -23,6 +23,7 @@ const config = require('./config.json');
 const snap = require('./lib/snapshot');
 const { getGuildConfig, setGuildConfig } = require('./lib/guildStore');
 const { createWitchChat } = require('./lib/witchChat');
+const { login } = require('./lib/login');
 
 // GuildMessages＋MessageContent 是聊天功能用的（被 @ 或回覆時讀對話），有填 Gemini 金鑰才要求
 const chatOn = Boolean(process.env.GEMINI_CHAT_API_KEY);
@@ -475,4 +476,4 @@ client.once('clientReady', async () => {
 
 process.on('unhandledRejection', (err) => console.error('未處理的 Promise 錯誤：', err));
 
-client.login(process.env.DISCORD_TOKEN);
+login(client, process.env.DISCORD_TOKEN);
